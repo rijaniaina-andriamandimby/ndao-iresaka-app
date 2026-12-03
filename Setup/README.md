@@ -1,0 +1,10 @@
+# Dossier Setup : évolution du projet
+Un guide d'installation / mise à jour par module, dans l'ordre chronologique.
+
+| Fichier | Contenu |
+|---|---|
+| `SETUP_MODULE1.md` | Auth, profils, OAuth, premier schéma SQL |
+| `SETUP_MODULE1_1.md` | Correctifs profil, thème orange, icônes, animations |
+| `SETUP_MODULE2.md` | Messagerie temps réel, groupes, édition, archivage (UI type Messenger) |
+
+Journal détaillé de chaque étape : `../logs/dev.log` ; conception BD : `../docs/DATABASE_DESIGN.md`.

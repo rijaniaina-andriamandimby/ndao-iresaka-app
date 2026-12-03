@@ -1,0 +1,13 @@
+-- Tests manuels (SQL Editor). Utiliser 3 vrais utilisateurs A, B, C.
+-- Simuler A :  set local role authenticated;  set local request.jwt.claims = '{"sub":"<UUID_A>"}';
+-- 1) select public.start_direct_conversation('<UUID_B>');   -> uuid ; relancer -> MÊME uuid (pas de doublon)
+-- 2) insert into public.messages(conversation_id, content) values ('<CONV>', 'salut');   -> OK
+-- 3) Simuler C (non membre) : select * from public.messages;                -> 0 ligne
+-- 4) Simuler C : insert into public.messages(conversation_id, content) values ('<CONV>','intrus'); -> erreur RLS
+-- 5) Simuler B : update public.messages set content='x' where sender_id='<UUID_A>';  -> 0 ligne (pas son message)
+-- 6) Simuler A : update public.messages set content='édité' where id='<MSG>';        -> OK, edited_at renseigné
+-- 7) Simuler A : update public.messages set deleted_at=now() where id='<MSG>';       -> content vidé
+-- 8) Simuler A : delete from public.messages where id='<MSG>';                       -> erreur (pas de privilège DELETE)
+-- 9) Simuler A : update public.conversation_members set role='admin' where user_id='<UUID_A>'; -> erreur (privilège)
+-- 10) Simuler B (membre simple) : select public.add_group_members('<GROUPE>', array['<UUID_C>']::uuid[]); -> erreur admin
+-- 11) Simuler A : select public.set_member_role('<GROUPE>','<UUID_A>','member'); (seul admin) -> erreur

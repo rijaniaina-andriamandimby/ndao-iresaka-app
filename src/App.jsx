@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { ToastProvider } from './context/ToastContext'
 import { ProtectedRoute, PublicOnlyRoute } from './components/Routes'
 import SignOutOverlay from './components/SignOutOverlay'
 import Login from './pages/Login'
@@ -7,7 +8,8 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Profile from './pages/Profile'
-import Home from './pages/Home'
+import ChatLayout, { EmptyChat } from './pages/ChatLayout'
+import ChatWindow from './components/chat/ChatWindow'
 
 function AppRoutes() {
   const { signingOut } = useAuth()
@@ -22,7 +24,10 @@ function AppRoutes() {
         {/* Accessible avec la session de récupération créée par le lien email */}
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Home />} />
+          <Route element={<ChatLayout />}>
+            <Route path="/" element={<EmptyChat />} />
+            <Route path="/c/:conversationId" element={<ChatWindow />} />
+          </Route>
           <Route path="/profile" element={<Profile />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -36,7 +41,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <ToastProvider>
+          <AppRoutes />
+        </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
   )

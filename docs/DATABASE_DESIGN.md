@@ -39,3 +39,31 @@ erDiagram
 4. Groupes, archivage, modification de messages
 5. Présence, accusés de lecture, notifications
 6. Appels audio/vidéo (WebRTC + signalisation Supabase Realtime)
+
+---
+## Module 2 : implémenté (messagerie, groupes, édition, archivage)
+Migration : `supabase/migrations/20261203020000_module2_messaging.sql`
+
+**Tables** : `conversations`, `conversation_members`, `messages` (+ `profiles` du module 1).
+
+**Décisions**
+- **1-1 unique** : `conversations.direct_key = "uidMin:uidMax"` (contrainte `unique`) → impossible de créer deux discussions entre la même paire ; `start_direct_conversation` est idempotent.
+- **Écritures via RPC** : aucun INSERT/UPDATE/DELETE direct sur `conversations` et `conversation_members` (privilèges révoqués). Sur `messages`, le client ne peut qu'insérer `(conversation_id, content)` et modifier `(content, deleted_at)` ; `sender_id` vaut `auth.uid()` par défaut (impossible d'usurper), pas de DELETE.
+- **Pas de récursion RLS** : `is_member()` / `is_admin()` sont `security definer`.
+- **Édition** : un trigger renseigne `edited_at` ; seul l'auteur peut modifier un message texte non supprimé.
+- **Suppression douce** : `deleted_at` + contenu vidé par trigger (le texte n'est plus récupérable).
+- **Archivage par utilisateur** : `conversation_members.is_archived`. Un nouveau message désarchive la discussion pour tous (comportement Messenger).
+- **Messages système** (`type = 'system'`) : création du groupe, ajout / retrait de membres, renommage, promotion admin, départ.
+- **Admins** : le groupe garde toujours ≥ 1 admin (promotion automatique du plus ancien membre si le dernier admin part). Si le dernier membre part, le groupe est supprimé.
+- **Non lus** : `conversation_members.last_read_at` + `list_my_conversations()` calcule `unread_count`.
+- **Temps réel** : `messages`, `conversation_members`, `conversations` ajoutées à la publication `supabase_realtime`.
+
+| Fonction RPC | Rôle |
+|---|---|
+| `start_direct_conversation(user)` | ouvre / crée la discussion 1-1 |
+| `create_group(titre, membres[])` | crée un groupe (créateur = admin) |
+| `add_group_members` / `remove_group_member` | admin : gérer les membres |
+| `set_member_role` / `rename_group` | admin : rôle, nom |
+| `leave_group` | quitter un groupe |
+| `set_conversation_archived` / `mark_conversation_read` | archivage / lu |
+| `list_my_conversations()` | liste + aperçu + non lus |

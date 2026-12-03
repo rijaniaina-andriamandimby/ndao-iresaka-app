@@ -18,3 +18,19 @@
 [2026-12-03 12:54:27] [M1.1] UI : overlay de deconnexion (SignOutOverlay) + animations (entree carte, focus, erreurs, avatar), reduced-motion
 [2026-12-03 12:54:27] [M1.1] Docs : SETUP_MODULE1_1.md
 [2026-12-03 12:54:48] [M1.1] Verification : npm run build OK
+[2026-12-03 13:25:58] [M2] Reorganisation : guides SETUP deplaces dans Setup/ (+ Setup/README.md)
+[2026-12-03 13:25:58] [M2] SQL : tables conversations, conversation_members, messages (direct_key unique, soft delete, archivage par membre)
+[2026-12-03 13:25:58] [M2] SQL : helpers is_member/is_admin (security definer, anti-recursion RLS) + RLS + privileges colonnes (pas de DELETE, sender_id force)
+[2026-12-03 13:25:58] [M2] SQL : triggers edition (edited_at), suppression douce, remontee conversation + desarchivage sur nouveau message
+[2026-12-03 13:25:58] [M2] SQL : RPC start_direct_conversation, create_group, add/remove_group_member, leave_group, set_member_role, rename_group, set_conversation_archived, mark_conversation_read, list_my_conversations
+[2026-12-03 13:25:58] [M2] SQL : publication supabase_realtime (messages, conversation_members, conversations)
+[2026-12-03 13:25:58] [M2] Docs : DATABASE_DESIGN.md (section module 2) + supabase/tests_rls_module2.sql
+[2026-12-03 19:06:51] [M2] Front : lib (chatApi, format, chat), ToastContext, ChatContext (liste temps reel + archivage)
+[2026-12-03 19:06:51] [M2] Front : hooks useMessages (pagination + realtime), useMembers, useUserSearch ; composants Modal/ConfirmDialog, UserPicker, Avatar groupe
+[2026-12-03 19:07:50] [M2] Front : ConversationList (onglets Discussions/Archivees, recherche, non lus, skeletons), ChatWindow, MessageList (clusters, jours, edition, suppression), Composer
+[2026-12-03 19:07:50] [M2] Front : InfoPanel (infos, membres, roles, ajout/retrait, renommer, quitter), NewConversationModal (1-1 et groupe), ChatLayout + routes /c/:id
+[2026-12-03 19:08:34] [M2] UI : src/chat.css (style Messenger orange : sidebar, bulles groupees, panneau infos, modales, toasts, skeletons, responsive mobile)
+[2026-12-03 19:08:34] [M2] Docs : Setup/SETUP_MODULE2.md (migration, realtime, checklist de test)
+[2026-12-03 19:09:54] [M2] BUG corrige : fonctions helpers SQL creees avant les tables (erreur 'relation does not exist') -> deplacees apres les tables
+[2026-12-03 19:09:54] [M2] Verification SQL sur PostgreSQL 16 (3 utilisateurs) : doublon 1-1 impossible, RLS non-membre, usurpation sender_id refusee, edition/suppression douce, non lus, archivage par utilisateur, roles admin, depart/suppression groupe : OK
+[2026-12-03 19:09:54] [M2] Verification : npm run build OK
