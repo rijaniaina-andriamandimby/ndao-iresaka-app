@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AtSign, Mail, MailCheck, User, UserPlus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../components/AuthLayout'
+import Field from '../components/Field'
+import PasswordInput from '../components/PasswordInput'
+import Button from '../components/Button'
+import Message from '../components/Message'
 
 export default function Register() {
   const { signUp } = useAuth()
@@ -21,25 +26,24 @@ export default function Register() {
     const { data, error } = await signUp(form)
     setBusy(false)
     if (error) return setError(error.message)
-    // Si la confirmation email est activée, il n'y a pas encore de session
-    if (!data.session) setSent(true)
+    if (!data.session) setSent(true)   // confirmation email activée : pas encore de session
   }
 
   if (sent) return (
-    <AuthLayout title="Vérifiez votre boîte mail" subtitle={`Un lien de confirmation a été envoyé à ${form.email}.`}
+    <AuthLayout icon={MailCheck} title="Vérifiez votre boîte mail" subtitle={`Un lien de confirmation a été envoyé à ${form.email}.`}
       footer={<Link to="/login">Retour à la connexion</Link>} />
   )
 
   return (
     <AuthLayout title="Créer un compte" footer={<>Déjà inscrit ? <Link to="/login">Se connecter</Link></>}>
       <form onSubmit={onSubmit}>
-        <label>Nom affiché<input required maxLength={60} value={form.displayName} onChange={set('displayName')} /></label>
-        <label>Nom d'utilisateur<input required value={form.username} onChange={set('username')} autoComplete="username" /></label>
-        <label>Email<input type="email" required autoComplete="email" value={form.email} onChange={set('email')} /></label>
-        <label>Mot de passe<input type="password" required autoComplete="new-password" value={form.password} onChange={set('password')} /></label>
-        <label>Confirmer le mot de passe<input type="password" required autoComplete="new-password" value={form.confirm} onChange={set('confirm')} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn primary" disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
+        <Field label="Nom affiché" icon={User} required maxLength={60} value={form.displayName} onChange={set('displayName')} />
+        <Field label="Nom d'utilisateur" icon={AtSign} required autoComplete="username" value={form.username} onChange={set('username')} />
+        <Field label="Email" icon={Mail} type="email" required autoComplete="email" value={form.email} onChange={set('email')} />
+        <PasswordInput label="Mot de passe" required autoComplete="new-password" value={form.password} onChange={set('password')} />
+        <PasswordInput label="Confirmer le mot de passe" required autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+        {error && <Message>{error}</Message>}
+        <Button variant="primary" icon={UserPlus} loading={busy}>{busy ? 'Création…' : 'Créer mon compte'}</Button>
       </form>
     </AuthLayout>
   )

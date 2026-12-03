@@ -9,3 +9,12 @@
 [2026-12-03 06:01:00] [M1] Front : routes protegees ProtectedRoute / PublicOnlyRoute
 [2026-12-03 06:01:00] [M1] Docs : SETUP_MODULE1.md (config Supabase, OAuth Google/GitHub, checklist de test)
 [2026-12-03 06:01:16] [M1] Verification : npm run build OK
+[2026-12-03 12:54:27] [M1.1] BUG profil infini : cause = ligne profiles absente (profile=null) -> SQL ensure_profile() + unique_username() + rattrapage des comptes
+[2026-12-03 12:54:27] [M1.1] Front : AuthContext (fetchProfile avec creation auto, profileError, retryProfile, refreshProfile silencieux, signingOut)
+[2026-12-03 12:54:27] [M1.1] Front : ProtectedRoute attend le profil et affiche une erreur + bouton Reessayer
+[2026-12-03 12:54:27] [M1.1] UI : theme orange (variables --accent*), composants Button/Field/PasswordInput/Message/Splash (lucide-react)
+[2026-12-03 12:54:27] [M1.1] UI : bouton afficher/masquer mot de passe (login, register, reset)
+[2026-12-03 12:54:27] [M1.1] UI : icones sur tous les boutons + logos Google/GitHub (SVG) + spinner de chargement par bouton
+[2026-12-03 12:54:27] [M1.1] UI : overlay de deconnexion (SignOutOverlay) + animations (entree carte, focus, erreurs, avatar), reduced-motion
+[2026-12-03 12:54:27] [M1.1] Docs : SETUP_MODULE1_1.md
+[2026-12-03 12:54:48] [M1.1] Verification : npm run build OK

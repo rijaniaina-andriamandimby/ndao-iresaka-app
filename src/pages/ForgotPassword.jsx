@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, Mail, MailCheck, Send } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../components/AuthLayout'
+import Field from '../components/Field'
+import Button from '../components/Button'
+import Message from '../components/Message'
 
 export default function ForgotPassword() {
   const { sendPasswordReset } = useAuth()
@@ -18,17 +22,18 @@ export default function ForgotPassword() {
     if (error) setError(error.message); else setDone(true)
   }
 
+  const back = <Link className="back" to="/login"><ArrowLeft size={14} style={{ verticalAlign: '-2px' }} /> Retour à la connexion</Link>
+
   if (done) return (
-    <AuthLayout title="Email envoyé" subtitle="Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé."
-      footer={<Link to="/login">Retour à la connexion</Link>} />
+    <AuthLayout icon={MailCheck} title="Email envoyé" subtitle="Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé."
+      footer={back} />
   )
   return (
-    <AuthLayout title="Mot de passe oublié" subtitle="Entrez votre email pour recevoir un lien de réinitialisation."
-      footer={<Link to="/login">Retour à la connexion</Link>}>
+    <AuthLayout title="Mot de passe oublié" subtitle="Entrez votre email pour recevoir un lien de réinitialisation." footer={back}>
       <form onSubmit={onSubmit}>
-        <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn primary" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer le lien'}</button>
+        <Field label="Email" icon={Mail} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {error && <Message>{error}</Message>}
+        <Button variant="primary" icon={Send} loading={busy}>{busy ? 'Envoi…' : 'Envoyer le lien'}</Button>
       </form>
     </AuthLayout>
   )
