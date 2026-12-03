@@ -1,0 +1,10 @@
+-- Tests manuels RLS (SQL Editor). Remplacer les UUID par de vrais utilisateurs.
+-- Simuler l'utilisateur A :
+--   set local role authenticated;
+--   set local request.jwt.claims = '{"sub":"<UUID_A>"}';
+-- 1) SELECT * from public.profiles;                         -> doit retourner tous les profils
+-- 2) UPDATE public.profiles set about='ok' where id='<UUID_A>';  -> 1 ligne modifiée
+-- 3) UPDATE public.profiles set about='hack' where id='<UUID_B>'; -> 0 ligne (bloqué par RLS)
+-- 4) INSERT INTO public.profiles(id,username) values (gen_random_uuid(),'hack'); -> erreur RLS
+-- 5) DELETE FROM public.profiles where id='<UUID_A>';        -> 0 ligne (aucune policy DELETE)
+-- Anonyme : set local role anon; select * from public.profiles; -> 0 ligne

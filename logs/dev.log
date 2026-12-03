@@ -1,0 +1,11 @@
+[2026-12-03 06:01:00] [M0] Initialisation du projet chat-app (React 18 + Vite + Supabase)
+[2026-12-03 06:01:00] [M0] Conception globale de la BD : docs/DATABASE_DESIGN.md (profiles, conversations, conversation_members, messages, attachments, calls)
+[2026-12-03 06:01:00] [M1] SQL : table public.profiles (username unique + contraintes, display_name, avatar_url, about, last_seen_at)
+[2026-12-03 06:01:00] [M1] SQL : triggers set_updated_at et handle_new_user (profil auto, email + OAuth, username unique garanti)
+[2026-12-03 06:01:00] [M1] SQL : RLS profiles -> SELECT authenticated, UPDATE own only, pas d'INSERT/DELETE client
+[2026-12-03 06:01:00] [M1] SQL : bucket Storage avatars (public, 2 Mo, jpeg/png/webp) + policies par dossier <user_id>/
+[2026-12-03 06:01:00] [M1] Front : client Supabase (PKCE), AuthContext (session, profil, signUp, signIn, OAuth, reset, signOut)
+[2026-12-03 06:01:00] [M1] Front : pages Login, Register, ForgotPassword, ResetPassword, Profile (+upload avatar), Home placeholder
+[2026-12-03 06:01:00] [M1] Front : routes protegees ProtectedRoute / PublicOnlyRoute
+[2026-12-03 06:01:00] [M1] Docs : SETUP_MODULE1.md (config Supabase, OAuth Google/GitHub, checklist de test)
+[2026-12-03 06:01:16] [M1] Verification : npm run build OK
