@@ -5,6 +5,8 @@ import { chatApi } from '../../lib/chatApi'
 import { convAvatar, convName, isGroup } from '../../lib/chat'
 import { useAuth } from '../../context/AuthContext'
 import { useChat } from '../../context/ChatContext'
+import { usePresence } from '../../context/PresenceContext'
+import { formatLastSeen } from '../../lib/format'
 import { useToast } from '../../context/ToastContext'
 import Avatar from '../Avatar'
 import Button from '../Button'
@@ -17,6 +19,7 @@ export default function InfoPanel({ conv, members, reloadMembers, onClose }) {
   const { reload, toggleArchive } = useChat()
   const { toast } = useToast()
   const navigate = useNavigate()
+  const { isOnline, lastSeen } = usePresence()
   const [modal, setModal] = useState(null)   // 'add' | 'rename' | 'leave' | { remove: member }
   const [picked, setPicked] = useState([])
   const [title, setTitle] = useState(conv.title ?? '')
@@ -43,10 +46,11 @@ export default function InfoPanel({ conv, members, reloadMembers, onClose }) {
       </div>
 
       <div className="info-hero">
-        <Avatar url={convAvatar(conv)} name={convName(conv)} size={88} group={group} />
+        <Avatar url={convAvatar(conv)} name={convName(conv)} size={88} group={group} online={!group && isOnline(conv.other_user_id)} />
         <h3>{convName(conv)}</h3>
         {group ? <p className="muted">{members.length} membre{members.length > 1 ? 's' : ''}</p>
-          : <><p className="muted">@{conv.other_username}</p>{other?.about && <p className="about">{other.about}</p>}</>}
+          : <><p className="muted">@{conv.other_username}</p>
+            <p className={`status-line ${isOnline(conv.other_user_id) ? 'on' : ''}`}>{isOnline(conv.other_user_id) ? 'En ligne' : formatLastSeen(lastSeen(conv.other_user_id, conv.other_last_seen_at))}</p>{other?.about && <p className="about">{other.about}</p>}</>}
         {group && isAdmin && <Button icon={Pencil} onClick={() => { setTitle(conv.title); setModal('rename') }}>Renommer</Button>}
       </div>
 
@@ -67,7 +71,7 @@ export default function InfoPanel({ conv, members, reloadMembers, onClose }) {
               const p = m.profile, name = p?.display_name || p?.username || 'Utilisateur'
               return (
                 <li className="member" key={m.user_id}>
-                  <Avatar url={p?.avatar_url} name={name} size={40} />
+                  <Avatar url={p?.avatar_url} name={name} size={40} online={isOnline(m.user_id)} />
                   <div className="user-info"><strong>{name}{m.user_id === user.id && ' (vous)'}</strong><small>@{p?.username}</small></div>
                   {m.role === 'admin' && <span className="pill">Admin</span>}
                   {isAdmin && m.user_id !== user.id && (

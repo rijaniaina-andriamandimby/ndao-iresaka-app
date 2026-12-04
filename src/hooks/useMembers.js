@@ -7,7 +7,7 @@ export function useMembers(conversationId) {
   const [members, setMembers] = useState([])
   const load = useCallback(async () => {
     const { data } = await supabase.from('conversation_members')
-      .select('user_id, role, joined_at, profile:profiles(id, username, display_name, avatar_url, about)')
+      .select('user_id, role, joined_at, last_read_at, profile:profiles(id, username, display_name, avatar_url, about)')
       .eq('conversation_id', conversationId).order('joined_at')
     if (data) setMembers(data)
   }, [conversationId])

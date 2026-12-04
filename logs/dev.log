@@ -34,3 +34,16 @@
 [2026-12-03 19:09:54] [M2] BUG corrige : fonctions helpers SQL creees avant les tables (erreur 'relation does not exist') -> deplacees apres les tables
 [2026-12-03 19:09:54] [M2] Verification SQL sur PostgreSQL 16 (3 utilisateurs) : doublon 1-1 impossible, RLS non-membre, usurpation sender_id refusee, edition/suppression douce, non lus, archivage par utilisateur, roles admin, depart/suppression groupe : OK
 [2026-12-03 19:09:54] [M2] Verification : npm run build OK
+[2026-12-03 19:44:03] [M3] SQL 2.1 : correctif GRANT SELECT + list_my_conversations security definer (integre le correctif applique manuellement)
+[2026-12-03 19:44:03] [M3] SQL : table attachments (kind, storage_path, size/mime relus cote serveur, waveform), RLS select membres, ecriture via RPC uniquement
+[2026-12-03 19:44:03] [M3] SQL : bucket prive chat-files (25 Mo, MIME restreints), policies storage par membre de conversation, suppression par deposant/expediteur
+[2026-12-03 19:44:03] [M3] SQL : RPC send_attachment_message, touch_last_seen, search_messages (texte + nom de fichier), list_my_conversations + other_last_seen_at
+[2026-12-03 19:44:03] [M3] Verification SQL (PostgreSQL 16) : 2 images/vocal/fichier OK, chemins invalides refuses, non-membre bloque, recherche OK, suppression message -> attachments supprimes
+[2026-12-03 19:44:03] [M3] Front : lib/files (validation, compression images, EXIF), lib/storage (URL signees + cache), useVoiceRecorder, useTyping, useMessageSearch, PresenceContext
+[2026-12-03 19:44:38] [M3] Front : Attachments (grille d'images, fichiers, lecteur vocal waveform/vitesse), Lightbox, useMessages (attachments, sendFiles, jumpTo, atLatest, suppression Storage)
+[2026-12-03 19:46:00] [M3] Front : MessageList (statuts Envoye/Vu, bouton aller en bas, saut + surbrillance), Composer (pieces jointes, collage, vocal), ChatWindow (typing, presence, drag&drop, lightbox)
+[2026-12-04 14:36:22] [M3] Front : Avatar (point en ligne), recherche globale dans la sidebar (extraits en surbrillance, saut vers le message), InfoPanel (statut), PresenceProvider
+[2026-12-04 14:36:22] [M3] UI : CSS module 3 (medias, vocal, tray, lightbox, presence, typing, drop overlay) + polish responsive (safe-area, bottom sheet mobile, cibles tactiles, anti-zoom iOS)
+[2026-12-04 19:58:21] [M3] BUG corrige (tests unitaires) : mapping extension->MIME decale (docx/xlsx/pptx) -> valeurs explicites ; 16 tests lib/files + lib/format OK
+[2026-12-04 19:58:21] [M3] Docs : Setup/SETUP_MODULE3.md (migrations, checklist, decisions, depannage), Setup/README.md, DATABASE_DESIGN.md (section module 3)
+[2026-12-04 19:58:21] [M3] Verification : npm run build OK (v0.3.0)

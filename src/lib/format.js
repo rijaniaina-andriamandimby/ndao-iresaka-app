@@ -23,3 +23,20 @@ export function formatDay(d) {
 }
 
 export const normalize = (s = '') => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+export function formatDuration(ms = 0) {
+  const s = Math.max(0, Math.round(ms / 1000))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+export function formatLastSeen(d) {
+  if (!d) return ''
+  const date = new Date(d), now = new Date()
+  const mins = Math.round((now - date) / 60000)
+  if (mins < 1) return "Vu(e) à l'instant"
+  if (mins < 60) return `Vu(e) il y a ${mins} min`
+  if (sameDay(date, now)) return `Vu(e) à ${formatTime(date)}`
+  const y = new Date(now); y.setDate(now.getDate() - 1)
+  if (sameDay(date, y)) return `Vu(e) hier à ${formatTime(date)}`
+  return `Vu(e) le ${short.format(date)}`
+}

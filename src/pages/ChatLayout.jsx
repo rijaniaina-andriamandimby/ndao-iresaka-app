@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { Outlet, useMatch, useOutletContext } from 'react-router-dom'
 import { MessagesSquare, SquarePen } from 'lucide-react'
 import { ChatProvider, useChat } from '../context/ChatContext'
+import { PresenceProvider } from '../context/PresenceContext'
 import ConversationList from '../components/chat/ConversationList'
 import NewConversationModal from '../components/chat/NewConversationModal'
 import '../chat.css'
 
 export default function ChatLayout() {
-  return <ChatProvider><Shell /></ChatProvider>
+  return <ChatProvider><PresenceProvider><Shell /></PresenceProvider></ChatProvider>
 }
 
 function Shell() {

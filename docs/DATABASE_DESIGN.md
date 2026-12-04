@@ -67,3 +67,26 @@ Migration : `supabase/migrations/20261203020000_module2_messaging.sql`
 | `leave_group` | quitter un groupe |
 | `set_conversation_archived` / `mark_conversation_read` | archivage / lu |
 | `list_my_conversations()` | liste + aperçu + non lus |
+
+---
+## Module 3 : implémenté (pièces jointes, présence, recherche)
+Migrations : `20261203030000_module2_1_grants_fix.sql`, `20261203040000_module3_attachments_presence_search.sql`
+
+```mermaid
+erDiagram
+  MESSAGES ||--o{ ATTACHMENTS : "1 message = 1 à 10 fichiers"
+  CONVERSATIONS ||--o{ ATTACHMENTS : "chemin Storage = conversation_id/…"
+```
+
+| Élément | Détail |
+|---|---|
+| `attachments` | message_id, conversation_id, position, kind (`image`/`file`/`audio`), storage_path (unique), file_name, mime_type, size_bytes, width, height, duration_ms, meta (`waveform`) |
+| Bucket `chat-files` | privé, 25 Mo, liste blanche de types MIME ; chemin `<conversation_id>/<uuid>-<nom>` |
+| Policies Storage | lecture / dépôt : membres de la conversation (`storage_conv_id(name)` + `is_member`) ; suppression : déposant ou expéditeur du message |
+| `send_attachment_message()` | vérifie l'appartenance, l'existence des fichiers, relit taille / MIME dans `storage.objects`, déduit le type du message (`image` / `audio` / `file`) |
+| `search_messages(q)` | recherche dans le texte et les noms de fichiers, limitée aux conversations de l'utilisateur |
+| `touch_last_seen()` | met à jour `profiles.last_seen_at` |
+| `list_my_conversations()` | + `other_last_seen_at` |
+
+**Règles de sécurité** : aucun INSERT direct sur `attachments` (RPC uniquement) ; SVG / HTML refusés ; suppression d'un message ⇒ fichiers supprimés de Storage (client) puis lignes `attachments` supprimées (trigger).
+**Principe retenu** : chaque table reçoit ses `GRANT` explicitement (voir correctif 2.1).
