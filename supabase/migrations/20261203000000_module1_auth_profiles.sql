@@ -42,7 +42,7 @@ create trigger profiles_set_updated_at
   for each row execute function public.set_updated_at();
 
 -- 3) Création automatique du profil à l'inscription -------------------
---    Fonctionne pour email/mot de passe ET OAuth (Google, GitHub...)
+--    Fonctionne pour email/mot de passe ET OAuth (Google)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql

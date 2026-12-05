@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, Ban, Check, CheckCheck, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDown, Ban, Check, CheckCheck, Hand, Loader2, Pencil, Trash2 } from 'lucide-react'
 import { formatDay, formatFull, formatTime, sameDay } from '../../lib/format'
 import Avatar from '../Avatar'
 import MessageAttachments from './Attachments'
@@ -83,7 +83,7 @@ export default function MessageList({ messages, loading, userId, memberMap, memb
       ))}
     </div>
   )
-  if (messages.length === 0) return <div className="messages"><p className="no-messages">Aucun message. Dites bonjour 👋</p></div>
+  if (messages.length === 0) return <div className="messages"><p className="no-messages">Aucun message. Dites bonjour <Hand size={16} className="inline-icon" aria-hidden="true" /></p></div>
 
   return (
     <div className="messages-wrap">

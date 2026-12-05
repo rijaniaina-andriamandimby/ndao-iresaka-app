@@ -47,3 +47,9 @@
 [2026-12-04 19:58:21] [M3] BUG corrige (tests unitaires) : mapping extension->MIME decale (docx/xlsx/pptx) -> valeurs explicites ; 16 tests lib/files + lib/format OK
 [2026-12-04 19:58:21] [M3] Docs : Setup/SETUP_MODULE3.md (migrations, checklist, decisions, depannage), Setup/README.md, DATABASE_DESIGN.md (section module 3)
 [2026-12-04 19:58:21] [M3] Verification : npm run build OK (v0.3.0)
+[2026-12-04 21:19:20] [M4] Renommage : ChatApp -> Ndao'Iresaka (index.html, titre onglet, AuthLayout, sidebar, manifest, texte 'about' par defaut) ; logo detoure en PNG transparent + icones (favicon, apple-touch, 192/512/maskable) ; version 1.0.0 (package.json) affichee V1.0
+[2026-12-04 21:19:20] [M4] Auth : GitHub retire (bouton, icone, doc) ; Google conserve avec prompt=select_account ; erreurs OAuth lues dans l'URL au chargement (authUrlError) puis affichees sur /login ; pied de page 'V1.0 · © 2026 Rijaniaina Andriamandimby' (bas droite)
+[2026-12-04 21:19:20] [M4] UI : emojis remplaces par icones Lucide (Hand, Camera, Mic, Paperclip) ; annuaire : onglet Utilisateurs (en ligne d'abord, clic = discussion), liste immediate dans UserPicker (hook useUsers remplace useUserSearch)
+[2026-12-04 21:19:20] [M4] SQL : migration 20261205000000 (about par defaut, profiles : GRANT UPDATE par colonne + REVOKE anon/insert/delete, profiles dans realtime, index display_name) ; supabase/tests/rls_tests.sql (~50 verifications, ROLLBACK final) remplace tests_rls_module1/2 (NON EXECUTE : pas de base accessible)
+[2026-12-04 21:19:20] [M4] Tests : npm test = node --test, 26 tests OK (files, format, chat, authErrors, app) ; verification syntaxe/imports par esbuild OK ; npm run build NON lance (pas de reseau pour npm install)
+[2026-12-04 21:19:20] [M4] Docs : Setup/SETUP_MODULE4.md (audit RLS, OAuth Google, SMTP + modeles d'emails), README racine, Setup/README, SETUP_MODULE1, DATABASE_DESIGN (matrice des droits)

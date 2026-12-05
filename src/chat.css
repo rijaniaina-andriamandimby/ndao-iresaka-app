@@ -331,3 +331,16 @@ mark { background: #ffd9bf; color: var(--ink); border-radius: 3px; padding: 0 1p
   .drop-overlay { display: none; }
 }
 @keyframes sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* =====================================================================
+   MODULE 4 : identité Ndao'Iresaka, annuaire d'utilisateurs, icônes Lucide
+   ===================================================================== */
+.side-brand { margin: 0; line-height: 0; }
+.side-brand img { display: block; height: 2.2rem; width: auto; }
+.inline-icon { vertical-align: -2px; margin-right: .3rem; flex: none; }
+.no-messages .inline-icon { margin: 0 0 0 .25rem; }
+.error-text { color: var(--danger); }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; white-space: nowrap; }
+.conv.result:disabled { opacity: .6; cursor: progress; }

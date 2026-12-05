@@ -8,7 +8,7 @@
 1. **SQL Editor → New query**.
 2. Colle le contenu de `supabase/migrations/20261203000000_module1_auth_profiles.sql` → **Run**.
 3. Vérifie : **Table Editor → profiles** existe (RLS activé), **Storage → avatars** existe.
-4. (Optionnel) teste les règles RLS avec `supabase/tests_rls_module1.sql`.
+4. Teste les règles RLS avec `supabase/tests/rls_tests.sql` (voir `SETUP_MODULE4.md`).
 
 ## 3. Configurer l'authentification (Authentication)
 **URL Configuration**
@@ -18,17 +18,14 @@
 **Providers → Email** : activé. Garde « Confirm email » activé (recommandé).
 Pour tester vite en dev, tu peux le désactiver temporairement.
 
-**Emails** : le SMTP par défaut de Supabase est limité (quelques mails/heure). Pour la production, configure un SMTP perso (Resend, Brevo...) dans *Authentication → SMTP Settings*.
+**Emails** : le SMTP par défaut de Supabase est limité (réservé aux tests). Pour la production, configure un SMTP perso (Resend, Brevo...) dans *Authentication → Emails → SMTP Settings* : voir `SETUP_MODULE4.md` §7.
 
 **OAuth Google**
 1. https://console.cloud.google.com → *APIs & Services → Credentials → Create OAuth client ID* (type *Web application*).
 2. *Authorized redirect URI* : `https://<ref-projet>.supabase.co/auth/v1/callback`
 3. Copie Client ID + Secret dans *Supabase → Authentication → Providers → Google* → Enable.
 
-**OAuth GitHub**
-1. GitHub → *Settings → Developer settings → OAuth Apps → New OAuth App*.
-2. *Authorization callback URL* : `https://<ref-projet>.supabase.co/auth/v1/callback`
-3. Copie Client ID + Secret dans *Providers → GitHub* → Enable.
+> GitHub a été retiré au module 4 (Google est le seul fournisseur OAuth) : voir `SETUP_MODULE4.md`.
 
 ## 4. Lancer le front
 ```bash
@@ -41,7 +38,7 @@ npm run dev               # http://localhost:5173
 - [ ] Inscription email → mail de confirmation → clic → connecté, ligne créée dans `profiles`
 - [ ] Connexion / déconnexion, accès à `/` refusé quand déconnecté
 - [ ] Mot de passe oublié → mail → `/reset-password` → nouveau mot de passe
-- [ ] Connexion Google / GitHub → profil créé avec nom + photo du provider
+- [ ] Connexion Google → profil créé avec nom + photo Google
 - [ ] Modifier nom / username / à propos ; username déjà pris → message d'erreur
 - [ ] Upload photo (JPG/PNG/WebP ≤ 2 Mo) ; fichier invalide refusé ; ancienne photo supprimée
 - [ ] Un utilisateur A ne peut pas modifier le profil de B (voir tests RLS)

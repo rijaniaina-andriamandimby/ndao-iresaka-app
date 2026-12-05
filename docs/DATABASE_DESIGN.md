@@ -1,6 +1,6 @@
-# Conception de la base de données (vue globale)
+# Conception de la base de données : Ndao'Iresaka (vue globale)
 
-Les modules sont livrés un par un. Seul le **Module 1** est implémenté ; les autres tables sont planifiées ici pour garantir la cohérence du schéma.
+Les modules sont livrés un par un. Les **modules 1 à 4** sont implémentés ; les appels (module 6) restent planifiés.
 
 ```mermaid
 erDiagram
@@ -16,7 +16,7 @@ erDiagram
 
 | Table | Module | Colonnes clés |
 |---|---|---|
-| `profiles` | **1 (fait)** | id (= auth.users.id), username unique, display_name, avatar_url, about, last_seen_at |
+| `profiles` | **1 (fait), 4 (droits)** | id (= auth.users.id), username unique, display_name, avatar_url, about, last_seen_at |
 | `conversations` | 2 | id, type (`direct` \| `group`), title, avatar_url, created_by, created_at |
 | `conversation_members` | 2 / 4 | conversation_id, user_id, role (`admin` \| `member`), is_archived, muted, last_read_at, joined_at |
 | `messages` | 2 / 3 | id, conversation_id, sender_id, type (`text`,`image`,`file`,`audio`,`system`), content, reply_to, edited_at, deleted_at, created_at |
@@ -33,7 +33,7 @@ erDiagram
 - **Fichiers** : buckets Storage `avatars` (public), `chat-files` (privé, URLs signées) au module 3.
 
 ## Plan des modules
-1. Auth + profil + schéma/RLS  ← *ce livrable*
+1. Auth + profil + schéma/RLS (fait)
 2. Conversations 1-1 + messages texte temps réel
 3. Fichiers, images, messages vocaux
 4. Groupes, archivage, modification de messages
@@ -90,3 +90,25 @@ erDiagram
 
 **Règles de sécurité** : aucun INSERT direct sur `attachments` (RPC uniquement) ; SVG / HTML refusés ; suppression d'un message ⇒ fichiers supprimés de Storage (client) puis lignes `attachments` supprimées (trigger).
 **Principe retenu** : chaque table reçoit ses `GRANT` explicitement (voir correctif 2.1).
+
+---
+## Module 4 : implémenté (identité, durcissement RLS, annuaire)
+Migration : `supabase/migrations/20261205000000_module4_branding_security_users.sql` · Tests : `supabase/tests/rls_tests.sql`
+
+**Matrice des droits (rôle `authenticated`)**
+
+| Table | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| `profiles` | tous les profils | non (trigger / `ensure_profile`) | **son profil**, colonnes `username, display_name, avatar_url, about` | non (cascade depuis `auth.users`) |
+| `conversations` | si membre | non (RPC) | non (RPC) | non (RPC) |
+| `conversation_members` | si membre de la conversation | non (RPC) | non (RPC) | non (RPC) |
+| `messages` | si membre | `(conversation_id, content)` si membre, `type = 'text'` | ses messages : `content`, `deleted_at` | non (suppression douce) |
+| `attachments` | si membre | non (`send_attachment_message`) | non | non (trigger à la suppression douce) |
+
+`anon` : aucun droit sur ces tables, aucun `EXECUTE` sur les RPC.
+
+**Décisions**
+- **Moindre privilège sur `profiles`** : `GRANT UPDATE` par colonne plutôt que « toutes les colonnes de sa ligne » (la policy RLS filtre les lignes, les `GRANT` filtrent les colonnes : les deux sont nécessaires).
+- **Annuaire** : lecture de `profiles` par tout utilisateur connecté (déjà le cas) ; `profiles` ajouté à la publication Realtime pour voir arriver les nouveaux inscrits (événement INSERT uniquement). L'email reste dans `auth.users`, jamais exposé.
+- **Marque** : valeur par défaut de `about` mise à jour (« Salut ! J'utilise Ndao'Iresaka. »), profils non personnalisés migrés.
+- **Points ouverts** (détail dans `Setup/SETUP_MODULE4.md` §5) : canaux Realtime Presence / Broadcast publics, visibilité de `last_seen_at`, absence de limitation de débit.

@@ -3,6 +3,7 @@ import { Outlet, useMatch, useOutletContext } from 'react-router-dom'
 import { MessagesSquare, SquarePen } from 'lucide-react'
 import { ChatProvider, useChat } from '../context/ChatContext'
 import { PresenceProvider } from '../context/PresenceContext'
+import { APP_NAME } from '../lib/app'
 import ConversationList from '../components/chat/ConversationList'
 import NewConversationModal from '../components/chat/NewConversationModal'
 import '../chat.css'
@@ -19,7 +20,7 @@ function Shell() {
 
   // Total des non lus dans le titre de l'onglet
   const unread = conversations.reduce((n, c) => n + (c.is_archived ? 0 : Number(c.unread_count)), 0)
-  useEffect(() => { document.title = unread > 0 ? `(${unread}) ChatApp` : 'ChatApp' }, [unread])
+  useEffect(() => { document.title = unread > 0 ? `(${unread}) ${APP_NAME}` : APP_NAME }, [unread])
 
   return (
     <div className={`chat-app ${hasChat ? 'has-chat' : ''}`}>

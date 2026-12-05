@@ -1,13 +1,24 @@
 import { useMemo, useState } from 'react'
 import { NavLink, Link, useNavigate } from 'react-router-dom'
-import { Archive, ArchiveRestore, Loader2, LogOut, MessageSquarePlus, Search, SquarePen, UserRound, Users, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Camera, Loader2, LogOut, MessageSquarePlus, Mic, Paperclip, Search, SquarePen, UserRound, Users, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useChat } from '../../context/ChatContext'
 import { usePresence } from '../../context/PresenceContext'
 import { useMessageSearch } from '../../hooks/useMessageSearch'
-import { convAvatar, convName, isGroup, previewText } from '../../lib/chat'
+import { convAvatar, convName, isGroup, previewParts, previewText } from '../../lib/chat'
 import { formatListTime, normalize } from '../../lib/format'
+import { APP_NAME } from '../../lib/app'
 import Avatar from '../Avatar'
+import UsersPanel from './UsersPanel'
+
+const MEDIA_ICONS = { image: Camera, audio: Mic, file: Paperclip }
+
+// Aperçu du dernier message : préfixe, icône Lucide selon le média, puis texte
+function Preview({ conv, myId }) {
+  const { prefix, media, text } = previewParts(conv, myId)
+  const Icon = media && MEDIA_ICONS[media]
+  return <>{prefix}{Icon && <Icon size={13} className="inline-icon" aria-hidden="true" />}{text}</>
+}
 
 // Extrait de message avec le terme recherché en surbrillance
 function Snippet({ text, q }) {
@@ -22,10 +33,11 @@ export default function ConversationList({ onNew }) {
   const { conversations, loaded, error, toggleArchive } = useChat()
   const { isOnline } = usePresence()
   const navigate = useNavigate()
-  const [tab, setTab] = useState('inbox')
+  const [tab, setTab] = useState('inbox')   // 'inbox' | 'archived' | 'users'
   const [query, setQuery] = useState('')
   const q = query.trim()
-  const search = useMessageSearch(q)
+  const usersTab = tab === 'users'
+  const search = useMessageSearch(usersTab ? '' : q)   // pas de recherche de messages dans l'annuaire
 
   const archivedCount = conversations.filter((c) => c.is_archived).length
   const items = useMemo(() => {
@@ -33,12 +45,12 @@ export default function ConversationList({ onNew }) {
     return conversations.filter((c) => c.is_archived === (tab === 'archived'))
       .filter((c) => !n || normalize(convName(c)).includes(n) || normalize(previewText(c, user.id)).includes(n))
   }, [conversations, tab, q, user.id])
-  const searching = q.length >= 2
+  const searching = !usersTab && q.length >= 2
 
   return (
     <aside className="sidebar">
       <div className="side-head">
-        <h2>Discussions</h2>
+        <h1 className="side-brand"><img src="/logo-sm.png" alt={APP_NAME} width="387" height="120" /></h1>
         <div className="side-actions">
           <button className="round-btn" title="Nouveau groupe" aria-label="Nouveau groupe" onClick={() => onNew('group')}><Users size={18} /></button>
           <button className="round-btn" title="Nouveau message" aria-label="Nouveau message" onClick={() => onNew('direct')}><SquarePen size={18} /></button>
@@ -46,7 +58,7 @@ export default function ConversationList({ onNew }) {
       </div>
       <div className="search">
         <Search size={18} aria-hidden="true" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher discussions et messages" aria-label="Rechercher des discussions et des messages" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={usersTab ? 'Rechercher un utilisateur' : 'Rechercher discussions et messages'} aria-label={usersTab ? 'Rechercher un utilisateur' : 'Rechercher des discussions et des messages'} />
         {query && <button className="search-clear" onClick={() => setQuery('')} aria-label="Effacer la recherche"><X size={14} /></button>}
       </div>
       <div className="tabs" role="tablist">
@@ -54,9 +66,11 @@ export default function ConversationList({ onNew }) {
         <button role="tab" aria-selected={tab === 'archived'} className={`tab ${tab === 'archived' ? 'active' : ''}`} onClick={() => setTab('archived')}>
           Archivées{archivedCount > 0 && ` (${archivedCount})`}
         </button>
+        <button role="tab" aria-selected={usersTab} className={`tab ${usersTab ? 'active' : ''}`} onClick={() => setTab('users')}>Utilisateurs</button>
       </div>
 
-      <nav className="conv-list" aria-label="Liste des discussions">
+      <nav className="conv-list" aria-label={usersTab ? 'Utilisateurs inscrits' : 'Liste des discussions'}>
+        {usersTab ? <UsersPanel query={q} /> : <>
         {!loaded && [0, 1, 2, 3, 4].map((i) => (
           <div className="conv" key={i}><div className="skel circle" /><div className="conv-body"><div className="skel line w60" /><div className="skel line w90" /></div></div>
         ))}
@@ -74,7 +88,7 @@ export default function ConversationList({ onNew }) {
             <Avatar url={convAvatar(c)} name={convName(c)} size={52} group={isGroup(c)} online={!isGroup(c) && isOnline(c.other_user_id)} />
             <div className="conv-body">
               <div className="conv-top"><span className="conv-name">{convName(c)}</span><span className="conv-time">{c.last_message_id ? formatListTime(c.last_message_created_at) : ''}</span></div>
-              <div className="conv-bottom"><span className="conv-preview">{previewText(c, user.id)}</span>{c.unread_count > 0 && <span className="badge" aria-label={`${c.unread_count} non lus`}>{c.unread_count > 99 ? '99+' : c.unread_count}</span>}</div>
+              <div className="conv-bottom"><span className="conv-preview"><Preview conv={c} myId={user.id} /></span>{c.unread_count > 0 && <span className="badge" aria-label={`${c.unread_count} non lus`}>{c.unread_count > 99 ? '99+' : c.unread_count}</span>}</div>
             </div>
             <button className="conv-action" title={c.is_archived ? 'Désarchiver' : 'Archiver'} aria-label={c.is_archived ? 'Désarchiver' : 'Archiver'}
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleArchive(c) }}>
@@ -94,13 +108,14 @@ export default function ConversationList({ onNew }) {
                   <div className="conv-top"><span className="conv-name">{convName(r)}</span><span className="conv-time">{formatListTime(r.created_at)}</span></div>
                   <div className="conv-preview wrap">
                     {r.sender_id === user.id ? 'Vous' : (r.sender_name || '').split(' ')[0]} :{' '}
-                    {r.content ? <Snippet text={r.content} q={q} /> : <>📎 <Snippet text={r.attachment_name || ''} q={q} /></>}
+                    {r.content ? <Snippet text={r.content} q={q} /> : <><Paperclip size={13} className="inline-icon" aria-hidden="true" /><Snippet text={r.attachment_name || ''} q={q} /></>}
                   </div>
                 </div>
               </button>
             ))}
           </>
         )}
+        </>}
       </nav>
 
       <div className="me-bar">

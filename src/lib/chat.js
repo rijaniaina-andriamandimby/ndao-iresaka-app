@@ -3,14 +3,22 @@ export const isGroup = (c) => c.type === 'group'
 export const convName = (c) => (isGroup(c) ? c.title : c.other_display_name || c.other_username || 'Utilisateur')
 export const convAvatar = (c) => (isGroup(c) ? c.avatar_url : c.other_avatar_url)
 
-const MEDIA = { image: ['📷', 'Photo'], audio: ['🎤', 'Message vocal'], file: ['📎', 'Fichier'] }
+// Libellé par défaut d'un message média (l'icône correspondante est choisie par le composant : Camera / Mic / Paperclip)
+const MEDIA_LABEL = { image: 'Photo', audio: 'Message vocal', file: 'Fichier' }
 
-export function previewText(c, myId) {
-  if (!c.last_message_id) return 'Nouvelle discussion'
-  if (c.last_message_deleted) return 'Message supprimé'
-  if (c.last_message_type === 'system') return c.last_message_content
+// Aperçu d'une discussion en 3 morceaux : préfixe (« Vous : »), type de média (pour l'icône) et texte
+export function previewParts(c, myId) {
+  if (!c.last_message_id) return { prefix: '', media: null, text: 'Nouvelle discussion' }
+  if (c.last_message_deleted) return { prefix: '', media: null, text: 'Message supprimé' }
+  if (c.last_message_type === 'system') return { prefix: '', media: null, text: c.last_message_content }
   const mine = c.last_message_sender_id === myId
   const prefix = mine ? 'Vous : ' : isGroup(c) ? `${(c.last_message_sender_name || '').split(' ')[0]} : ` : ''
-  const media = MEDIA[c.last_message_type]
-  return prefix + (media ? `${media[0]} ${c.last_message_content || media[1]}` : c.last_message_content)
+  const media = MEDIA_LABEL[c.last_message_type] ? c.last_message_type : null
+  return { prefix, media, text: media ? c.last_message_content || MEDIA_LABEL[media] : c.last_message_content }
+}
+
+// Version texte simple (filtrage de la liste, accessibilité)
+export function previewText(c, myId) {
+  const { prefix, text } = previewParts(c, myId)
+  return prefix + text
 }

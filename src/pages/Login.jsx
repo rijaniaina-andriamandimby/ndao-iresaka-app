@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LogIn, Mail } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -7,7 +7,9 @@ import Field from '../components/Field'
 import PasswordInput from '../components/PasswordInput'
 import Button from '../components/Button'
 import Message from '../components/Message'
-import { GoogleIcon, GithubIcon } from '../components/BrandIcons'
+import { GoogleIcon } from '../components/BrandIcons'
+import { authErrorMessage } from '../lib/authErrors'
+import { takeAuthUrlError } from '../lib/authUrlError'
 
 export default function Login() {
   const { signIn, signInWithOAuth } = useAuth()
@@ -17,6 +19,19 @@ export default function Login() {
   const [oauth, setOauth] = useState('')
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
+  // Erreur renvoyée par Google / Supabase dans l'URL (accès refusé, lien expiré...) : on l'affiche puis on nettoie l'URL
+  useEffect(() => {
+    const err = takeAuthUrlError()
+    if (err) setError(authErrorMessage(err))
+  }, [])
+
+  // Retour arrière depuis la page Google (cache du navigateur) : on réactive les boutons
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted) setOauth('') }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
   async function onSubmit(e) {
     e.preventDefault()
     setBusy(true); setError('')
@@ -24,13 +39,13 @@ export default function Login() {
     if (error) setError(error.message === 'Invalid login credentials'
       ? 'Email ou mot de passe incorrect.'
       : error.message === 'Email not confirmed'
-        ? 'Confirmez votre adresse email avant de vous connecter.' : error.message)
+        ? 'Confirmez votre adresse email avant de vous connecter.' : "Veuillez vérifier votre connexion !")
     setBusy(false)
   }
 
-  async function onOAuth(provider) {
-    setOauth(provider); setError('')
-    const { error } = await signInWithOAuth(provider)
+  async function onOAuth() {
+    setOauth('google'); setError('')
+    const { error } = await signInWithOAuth()
     if (error) { setError(error.message); setOauth('') }
   }
 
@@ -46,8 +61,7 @@ export default function Login() {
       </form>
       <div className="divider"><span>ou</span></div>
       <div className="oauth">
-        <Button type="button" icon={GoogleIcon} loading={oauth === 'google'} disabled={busy || !!oauth} onClick={() => onOAuth('google')}>Continuer avec Google</Button>
-        <Button type="button" icon={GithubIcon} loading={oauth === 'github'} disabled={busy || !!oauth} onClick={() => onOAuth('github')}>Continuer avec GitHub</Button>
+        <Button type="button" icon={GoogleIcon} loading={oauth === 'google'} disabled={busy || !!oauth} onClick={onOAuth}>Continuer avec Google</Button>
       </div>
     </AuthLayout>
   )

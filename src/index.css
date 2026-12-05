@@ -31,8 +31,10 @@ a:hover { color: var(--accent); }
   display: flex; flex-direction: column; gap: .6rem; box-shadow: 0 10px 30px -18px rgba(33, 27, 23, .35); animation: enter .45s var(--ease) both; }
 .auth-card form { display: flex; flex-direction: column; gap: 1rem; margin-top: .5rem; }
 .auth-footer { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
-.brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.05rem; margin-bottom: .75rem; }
-.brand-mark { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 10px; background: var(--accent); color: #fff; }
+.brand-logo { display: block; width: 11.5rem; max-width: 70%; height: auto; margin: 0 0 .5rem; }
+.auth.with-footer { grid-template-rows: 1fr auto; }
+.auth.with-footer .auth-card { align-self: center; }
+.app-credit { justify-self: end; align-self: end; padding: .9rem .25rem 0; color: var(--muted); font-size: .75rem; text-align: right; }
 .hero-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); margin-bottom: .5rem; }
 .stack { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
 .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .25rem; padding: 1.5rem 1rem; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); }

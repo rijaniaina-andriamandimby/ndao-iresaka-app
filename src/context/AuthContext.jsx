@@ -65,8 +65,13 @@ export function AuthProvider({ children }) {
         options: { data: { username: username.toLowerCase(), display_name: displayName }, emailRedirectTo: window.location.origin },
       }),
     signIn: ({ email, password }) => supabase.auth.signInWithPassword({ email, password }),
-    signInWithOAuth: (provider) =>
-      supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } }),
+    // Google uniquement. prompt=select_account : l'utilisateur choisit son compte Gmail
+    // (sinon Google réutilise silencieusement le dernier compte connecté dans le navigateur).
+    signInWithOAuth: () =>
+      supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
+      }),
     sendPasswordReset: (email) =>
       supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }),
     updatePassword: (password) => supabase.auth.updateUser({ password }),
