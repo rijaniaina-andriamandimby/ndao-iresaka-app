@@ -10,6 +10,7 @@ import ResetPassword from './pages/ResetPassword'
 import Profile from './pages/Profile'
 import ChatLayout, { EmptyChat } from './pages/ChatLayout'
 import ChatWindow from './components/chat/ChatWindow'
+import { Analytics } from '@vercel/analytics/react'
 
 function AppRoutes() {
   const { signingOut } = useAuth()
@@ -33,6 +34,7 @@ function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <SignOutOverlay open={signingOut} />
+      <Analytics />
     </>
   )
 }
