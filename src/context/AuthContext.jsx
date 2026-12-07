@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { discardAuthUrlError } from '../lib/authUrlError'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -26,8 +27,8 @@ export function AuthProvider({ children }) {
   const user = session?.user ?? null
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    supabase.auth.getSession().then(({ data }) => { if (data.session) discardAuthUrlError(); setSession(data.session); setLoading(false) })
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { if (s) discardAuthUrlError(); setSession(s) })
     return () => sub.subscription.unsubscribe()
   }, [])
 

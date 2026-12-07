@@ -10,3 +10,9 @@ export function takeAuthUrlError() {
   if (err) window.history.replaceState(null, '', window.location.pathname)
   return err
 }
+
+// Dès qu'une session existe, l'erreur d'arrivée est périmée : on l'oublie pour ne pas
+// l'afficher plus tard, par exemple après une déconnexion.
+export function discardAuthUrlError() {
+  pending = null
+}

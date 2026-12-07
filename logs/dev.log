@@ -56,3 +56,4 @@
 [2026-12-07 08:29:54] [M4] Fix mobile : login plein ecran sans carte (style Messenger), sans animation ; fix bouton X recherche (.search > svg)
 [2026-12-07 08:29:54] [M4] Fix mobile login plein ecran (style Messenger) ; fix X de recherche centre (.search > svg)
 [2026-12-07 09:24:58] [M4] Pages legales en anglais : /terms et /privacy (Legal.jsx), liens pied de page + inscription ; APP_CONTACT_EMAIL a renseigner
+[2026-12-07 09:59:37] [M4] Fix : erreur OAuth perimee affichee apres deconnexion (pending jamais consomme si session deja active) -> discardAuthUrlError des qu'une session existe
