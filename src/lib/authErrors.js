@@ -22,7 +22,6 @@ export function authErrorMessage(err) {
     case 'bad_oauth_callback':
     case 'bad_oauth_state': return 'La connexion Google a échoué. Réessayez depuis cette page.'
     case 'user_banned': return 'Ce compte est suspendu.'
-    case 'Failed_to_fetch': return 'Erreur de connexion'
     default: return err.description || 'La connexion a échoué. Réessayez.'
   }
 }

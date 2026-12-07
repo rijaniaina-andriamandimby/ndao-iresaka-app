@@ -101,3 +101,17 @@ a:hover { color: var(--accent); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .spin { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
 }
+
+/* Mobile (style Messenger / Facebook) : pas de carte flottante, page blanche plein écran, affichage immédiat */
+@media (max-width: 560px) {
+  .auth.with-footer { background: var(--card); padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem calc(.75rem + env(safe-area-inset-bottom)); grid-template-rows: 1fr auto; align-items: start; }
+  .auth.with-footer .auth-card { width: 100%; max-width: 26rem; margin: 0 auto; align-self: center; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; animation: none; }
+  .auth.with-footer .brand-logo { width: 15rem; max-width: 80%; margin: 0 auto 1.25rem; }
+  .auth.with-footer .auth-card h1 { text-align: center; font-size: 1.35rem; }
+  .auth.with-footer .auth-card > .muted { text-align: center; margin-top: 0; }
+  .auth.with-footer .hero-icon { align-self: center; }
+  .auth.with-footer .btn { min-height: 3rem; border-radius: 999px; font-size: 1rem; }
+  .auth.with-footer .field-box input { min-height: 3rem; }
+  .auth.with-footer .auth-footer { text-align: center; margin-top: 1rem; }
+  .auth.with-footer .app-credit { justify-self: center; text-align: center; padding-top: .5rem; }
+}

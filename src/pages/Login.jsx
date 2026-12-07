@@ -39,7 +39,7 @@ export default function Login() {
     if (error) setError(error.message === 'Invalid login credentials'
       ? 'Email ou mot de passe incorrect.'
       : error.message === 'Email not confirmed'
-        ? 'Confirmez votre adresse email avant de vous connecter.' : "Veuillez vérifier votre connexion !")
+        ? 'Confirmez votre adresse email avant de vous connecter.' : error.message)
     setBusy(false)
   }
 

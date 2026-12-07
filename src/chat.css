@@ -25,7 +25,7 @@
 .side-head h2 { margin: 0; font-size: 1.55rem; letter-spacing: -.02em; }
 .side-actions { display: flex; gap: .5rem; }
 .search { position: relative; margin: .25rem 1rem .6rem; }
-.search svg { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search > svg { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input { width: 100%; font: inherit; padding: .6rem 1rem .6rem 2.6rem; border-radius: 999px; border: 1px solid transparent; background: var(--paper); transition: border-color .2s, box-shadow .2s, background .2s; }
 .search input:focus { outline: none; background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-ring); }
 .tabs { display: flex; gap: .4rem; padding: 0 1rem .5rem; }
