@@ -115,3 +115,7 @@ a:hover { color: var(--accent); }
   .auth.with-footer .auth-footer { text-align: center; margin-top: 1rem; }
   .auth.with-footer .app-credit { justify-self: center; text-align: center; padding-top: .5rem; }
 }
+@media (max-width: 560px) {
+  .auth.with-footer .auth-card > .back { margin-bottom: .5rem; }
+  .auth.with-footer .avatar-row { justify-content: center; }
+}

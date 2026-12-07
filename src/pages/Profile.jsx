@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar'
 import Field from '../components/Field'
 import Button from '../components/Button'
 import Message from '../components/Message'
+import { APP_AUTHOR, APP_VERSION, APP_YEAR } from '../lib/app'
 
 const MAX_SIZE = 2 * 1024 * 1024
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -65,7 +66,7 @@ export default function Profile() {
   }
 
   return (
-    <main className="auth">
+    <main className="auth with-footer">
       <section className="auth-card">
         <Link className="small back" to="/"><ArrowLeft size={14} style={{ verticalAlign: '-2px' }} /> Retour aux discussions</Link>
         <h1>Mon profil</h1>
@@ -89,6 +90,7 @@ export default function Profile() {
         </form>
         <Button variant="danger" icon={LogOut} onClick={signOut}>Se déconnecter</Button>
       </section>
+      <small className="app-credit">{APP_VERSION} · © {APP_YEAR} {APP_AUTHOR}</small>
     </main>
   )
 }
