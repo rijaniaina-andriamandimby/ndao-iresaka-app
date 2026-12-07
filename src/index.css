@@ -119,3 +119,20 @@ a:hover { color: var(--accent); }
   .auth.with-footer .auth-card > .back { margin-bottom: .5rem; }
   .auth.with-footer .avatar-row { justify-content: center; }
 }
+
+/* Pages légales */
+.legal-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1rem 1rem; background: var(--paper); }
+.legal { width: min(100%, 44rem); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2rem 1.75rem; line-height: 1.6; }
+.legal .brand-logo { margin: .75rem 0 1rem; }
+.legal h1 { margin: 0 0 .25rem; }
+.legal h2 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+.legal p, .legal li { color: var(--ink); font-size: .95rem; }
+.legal ul { padding-left: 1.2rem; margin: .4rem 0; }
+.legal a { color: var(--accent); }
+.legal-back { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted); display: inline-flex; align-items: center; gap: .3rem; }
+.legal-credit { margin-top: auto; padding: 1.25rem 0 .5rem; color: var(--muted); font-size: .75rem; text-align: center; }
+.app-credit a, .legal-credit a { color: inherit; text-decoration: underline; }
+@media (max-width: 560px) {
+  .legal-page { background: var(--card); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(.75rem + env(safe-area-inset-bottom)); }
+  .legal { border: 0; border-radius: 0; padding: 0; }
+}

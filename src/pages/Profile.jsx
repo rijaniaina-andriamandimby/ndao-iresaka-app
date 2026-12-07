@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar'
 import Field from '../components/Field'
 import Button from '../components/Button'
 import Message from '../components/Message'
+import LegalLinks from '../components/LegalLinks'
 import { APP_AUTHOR, APP_VERSION, APP_YEAR } from '../lib/app'
 
 const MAX_SIZE = 2 * 1024 * 1024
@@ -90,7 +91,7 @@ export default function Profile() {
         </form>
         <Button variant="danger" icon={LogOut} onClick={signOut}>Se déconnecter</Button>
       </section>
-      <small className="app-credit">{APP_VERSION} · © {APP_YEAR} {APP_AUTHOR}</small>
+      <small className="app-credit"><LegalLinks /> · {APP_VERSION} · © {APP_YEAR} {APP_AUTHOR}</small>
     </main>
   )
 }

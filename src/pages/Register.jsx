@@ -35,7 +35,7 @@ export default function Register() {
   )
 
   return (
-    <AuthLayout title="Créer un compte" footer={<>Déjà inscrit ? <Link to="/login">Se connecter</Link></>}>
+    <AuthLayout title="Créer un compte" footer={<>Déjà inscrit ? <Link to="/login">Se connecter</Link><br />By signing up you accept our <Link to="/terms">Terms of Use</Link> and <Link to="/privacy">Privacy Policy</Link>.</>}>
       <form onSubmit={onSubmit}>
         <Field label="Nom affiché" icon={User} required maxLength={60} value={form.displayName} onChange={set('displayName')} />
         <Field label="Nom d'utilisateur" icon={AtSign} required autoComplete="username" value={form.username} onChange={set('username')} />

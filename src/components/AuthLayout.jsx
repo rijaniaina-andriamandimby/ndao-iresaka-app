@@ -1,3 +1,4 @@
+import LegalLinks from './LegalLinks'
 import { APP_AUTHOR, APP_NAME, APP_VERSION, APP_YEAR } from '../lib/app'
 
 export default function AuthLayout({ title, subtitle, icon: Icon, children, footer }) {
@@ -11,7 +12,7 @@ export default function AuthLayout({ title, subtitle, icon: Icon, children, foot
         {children}
         {footer && <p className="auth-footer">{footer}</p>}
       </section>
-      <small className="app-credit">{APP_VERSION} · © {APP_YEAR} {APP_AUTHOR}</small>
+      <small className="app-credit"><LegalLinks /> · {APP_VERSION} · © {APP_YEAR} {APP_AUTHOR}</small>
     </main>
   )
 }

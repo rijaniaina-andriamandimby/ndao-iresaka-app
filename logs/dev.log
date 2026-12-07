@@ -55,3 +55,4 @@
 [2026-12-04 21:19:20] [M4] Docs : Setup/SETUP_MODULE4.md (audit RLS, OAuth Google, SMTP + modeles d'emails), README racine, Setup/README, SETUP_MODULE1, DATABASE_DESIGN (matrice des droits)
 [2026-12-07 08:29:54] [M4] Fix mobile : login plein ecran sans carte (style Messenger), sans animation ; fix bouton X recherche (.search > svg)
 [2026-12-07 08:29:54] [M4] Fix mobile login plein ecran (style Messenger) ; fix X de recherche centre (.search > svg)
+[2026-12-07 09:24:58] [M4] Pages legales en anglais : /terms et /privacy (Legal.jsx), liens pied de page + inscription ; APP_CONTACT_EMAIL a renseigner

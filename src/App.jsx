@@ -8,6 +8,7 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Profile from './pages/Profile'
+import { Privacy, Terms } from './pages/Legal'
 import ChatLayout, { EmptyChat } from './pages/ChatLayout'
 import ChatWindow from './components/chat/ChatWindow'
 
@@ -16,6 +17,9 @@ function AppRoutes() {
   return (
     <>
       <Routes>
+        {/* Pages légales : publiques, accessibles connecté ou non */}
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

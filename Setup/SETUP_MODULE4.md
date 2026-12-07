@@ -133,3 +133,9 @@ Champs : **Sender email** (l'adresse d'expédition, ex. `no-reply@votredomaine.c
 Cet écran appartient à Google, pas à l'application : il n'est pas modifiable dans le code. Il affiche le nom de l'app configuré chez Google, ou à défaut le domaine de redirection (`xxxx.supabase.co`).
 1. **Google Cloud Console → Google Auth Platform → Branding** : *App name* = `Ndao'Iresaka`, logo (`public/icon-192.png`), email d'assistance, domaine de l'application. Enregistrer (une vérification de la marque par Google peut être demandée pour afficher le logo).
 2. Pour ne plus voir `…supabase.co` du tout : activer un **domaine personnalisé Supabase** (option payante, ex. `auth.votredomaine.com`) et l'utiliser comme URI de redirection chez Google.
+
+## 10. Pages légales (anglais)
+- `/terms` (Terms of Use) et `/privacy` (Privacy Policy) : pages publiques (accessibles connecté ou non), code dans `src/pages/Legal.jsx`.
+- Liens : pied de page des pages de connexion / inscription / profil, et phrase d'acceptation sur l'inscription.
+- **À faire avant la mise en production** : remplacer `APP_CONTACT_EMAIL` dans `src/lib/app.js` (valeur actuelle `contact@example.com`), mettre à jour `LEGAL_UPDATED`, vérifier la loi applicable (Madagascar par défaut) et l'âge minimum (13 ans). Textes de modèle : à faire relire par un juriste.
+- Google Auth Platform → Branding demande des liens : *Privacy policy* = `https://votre-domaine/privacy`, *Terms of service* = `https://votre-domaine/terms`.
