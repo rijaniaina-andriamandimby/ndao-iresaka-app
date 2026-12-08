@@ -53,25 +53,28 @@ export function Terms() {
       <h2>5. Files and voice messages</h2>
       <p>Uploads are limited in type and size (currently 25 MB per file). Do not upload files you do not have the right to share. We may remove files that break these Terms or that put the Service or other users at risk.</p>
 
-      <h2>6. Moderation, suspension and termination</h2>
+      <h2>6. Voice and video calls</h2>
+      <p>The Service lets you place one-to-one voice and video calls. Calls require microphone (and, for video, camera) access, which your browser asks you to allow. Calls are not recorded by us. You may not record, broadcast or share another person's call without their consent, and the acceptable-use rules above apply to calls. Call quality depends on your devices and network, and calls are not suitable for emergencies. You can only receive a call while {APP_NAME} is open in your browser.</p>
+
+      <h2>7. Moderation, suspension and termination</h2>
       <p>We may warn, restrict, suspend or delete accounts or content that violate these Terms or the law, or that put the Service or other users at risk. You may stop using the Service at any time and may ask us to delete your account (see our <Link to="/privacy">Privacy Policy</Link>).</p>
 
-      <h2>7. Availability and changes to the Service</h2>
+      <h2>8. Availability and changes to the Service</h2>
       <p>We work to keep the Service available, but we do not guarantee uninterrupted or error-free operation. We may add, change or remove features, or discontinue the Service, with or without notice where reasonably possible.</p>
 
-      <h2>8. No warranty</h2>
+      <h2>9. No warranty</h2>
       <p>The Service is provided "as is" and "as available", without warranties of any kind, express or implied, including fitness for a particular purpose and non-infringement, to the extent permitted by law. The Service is not end-to-end encrypted and should not be used for highly sensitive information or emergencies.</p>
 
-      <h2>9. Limitation of liability</h2>
+      <h2>10. Limitation of liability</h2>
       <p>To the maximum extent permitted by law, we are not liable for indirect, incidental or consequential damages, or for loss of data, profits or goodwill arising from your use of the Service. Nothing in these Terms excludes liability that cannot be excluded under applicable law.</p>
 
-      <h2>10. Changes to these Terms</h2>
+      <h2>11. Changes to these Terms</h2>
       <p>We may update these Terms from time to time. When we make material changes we will update the date above and, where appropriate, notify you in the Service. Continuing to use the Service after changes take effect means you accept the updated Terms.</p>
 
-      <h2>11. Governing law</h2>
+      <h2>12. Governing law</h2>
       <p>These Terms are governed by the laws of Madagascar, without regard to conflict-of-law rules, and subject to any mandatory consumer-protection rights you have in your country of residence.</p>
 
-      <h2>12. Contact</h2>
+      <h2>13. Contact</h2>
       <p>Questions about these Terms? Write to us at <Mail />.</p>
     </LegalLayout>
   )
@@ -87,6 +90,7 @@ export function Privacy() {
         <li><strong>Account data:</strong> email address and a securely hashed password (if you sign up with email), or the basic profile returned by Google (name, email address, profile picture) if you sign in with Google.</li>
         <li><strong>Profile data:</strong> display name, username, profile picture and "about" text that you choose or edit.</li>
         <li><strong>Content you send:</strong> text messages, images, files and voice messages, plus related details such as sending time, file name, size and type, and whether a message was edited or deleted.</li>
+        <li><strong>Call data:</strong> for each voice or video call, who called whom, the type (voice or video), the time, the outcome (answered, missed, declined) and the duration, plus short-lived technical connection messages needed to set up the call. The audio and video of calls are <strong>not recorded or stored</strong>.</li>
         <li><strong>Activity data:</strong> whether you are online, your "last seen" time, when you last read a conversation (used for read receipts and unread counters), and "typing" indicators (short-lived, not stored).</li>
         <li><strong>Technical data:</strong> a session token stored in your browser so you stay signed in, and standard server logs (such as IP address and request time) kept by our infrastructure providers for security and reliability.</li>
       </ul>
@@ -95,6 +99,7 @@ export function Privacy() {
       <h2>2. How we use your data</h2>
       <ul>
         <li>to create and secure your account and sign you in;</li>
+        <li>to set up and display voice and video calls and keep a call log;</li>
         <li>to deliver messages and files in real time and show conversations, search results and unread counters;</li>
         <li>to display your profile and online status to other users so they can find and talk to you;</li>
         <li>to send service emails such as account confirmation and password reset;</li>
@@ -104,7 +109,8 @@ export function Privacy() {
       <h2>3. Who can see your data</h2>
       <ul>
         <li><strong>Other signed-in users</strong> can see your display name, username, profile picture, "about" text, online status and last-seen time, and can find you in the users directory and search.</li>
-        <li><strong>Members of a conversation</strong> can see the messages and attachments sent in it, and read receipts.</li>
+        <li><strong>Members of a conversation</strong> can see the messages and attachments sent in it, and read receipts. A short call log (for example "Voice call · 2:05" or "Missed video call") is added to the conversation.</li>
+        <li><strong>The person you call</strong> receives your call and, once connected, your audio and video. Calls are sent directly between your devices (peer-to-peer); as a result, the other party may be able to see your network (IP) address, which is inherent to this technology. If a direct connection is impossible, the media passes through a relay (TURN) server run by a service provider, without being stored.</li>
         <li><strong>Your email address</strong> is not shown to other users.</li>
         <li>Access to data is restricted by database access rules (row-level security) so that people only reach conversations they belong to; attachments are stored in a private bucket.</li>
       </ul>
@@ -115,16 +121,18 @@ export function Privacy() {
         <li><strong>Supabase</strong> for authentication, database, file storage and real-time messaging;</li>
         <li><strong>Google</strong>, if you choose "Continue with Google" (governed by Google's own privacy policy);</li>
         <li><strong>An email delivery provider</strong> used to send confirmation and password-reset emails;</li>
-        <li><strong>A hosting provider</strong> serving the web application.</li>
+        <li><strong>A hosting provider</strong> serving the web application;</li>
+        <li><strong>Connectivity servers (STUN/TURN)</strong> that help two devices find each other and, when needed, relay a call. They see technical connection data (such as IP addresses), not the content of your messages.</li>
       </ul>
       <p>These providers may process data in countries other than your own. We only share what is needed to provide the Service.</p>
 
       <h2>5. Security</h2>
-      <p>Data is encrypted in transit (HTTPS) and protected by access controls. Messages are stored on our servers and are <strong>not end-to-end encrypted</strong>, which means the Service operator can technically access them. No online service is completely secure; please do not share highly sensitive information in conversations.</p>
+      <p>Data is encrypted in transit (HTTPS) and protected by access controls. Call audio and video are encrypted in transit by the browser's WebRTC technology. Messages are stored on our servers and are <strong>not end-to-end encrypted</strong>, which means the Service operator can technically access them. No online service is completely secure; please do not share highly sensitive information in conversations.</p>
 
       <h2>6. Retention and deletion</h2>
       <ul>
         <li>Messages and files are kept until you or the conversation members delete them or your account is deleted.</li>
+        <li>Call records and call-log messages are kept with the conversation; the technical connection messages exchanged to set up a call are deleted as soon as the call ends.</li>
         <li>When you delete a message, its content is erased and replaced by a "message deleted" notice, and its attachments are removed from the conversation.</li>
         <li>You can edit your profile or profile picture at any time in the app.</li>
         <li>To delete your account and associated personal data, contact us at <a href={`mailto:${APP_CONTACT_EMAIL}`}>{APP_CONTACT_EMAIL}</a>. Messages you sent to other people may remain visible to them until removed, and backups are overwritten within a reasonable period.</li>

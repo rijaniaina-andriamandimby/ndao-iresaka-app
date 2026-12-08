@@ -1,7 +1,7 @@
 # Ndao'Iresaka
 
-Messagerie en temps réel (discussions 1-1 et groupes, pièces jointes, messages vocaux, statuts en ligne / vu, recherche).
-**React + Vite + Supabase** (Auth, Postgres + RLS, Storage, Realtime). Version **V1.0**.
+Messagerie en temps réel (discussions 1-1 et groupes, pièces jointes, messages vocaux, statuts en ligne / vu, recherche, **appels vocaux et vidéo 1-1**).
+**React + Vite + Supabase** (Auth, Postgres + RLS, Storage, Realtime). Version **V2.0** (appels vocaux et vidéo 1-1).
 
 ```bash
 cp .env.example .env     # VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY (clé anon uniquement)

@@ -12,7 +12,7 @@ test('identité de l\'application', () => {
 test('package.json : nom et version alignés sur l\'affichage', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.equal(pkg.name, 'ndao-iresaka')
-  assert.equal(`V${pkg.version.split('.').slice(0, 2).join('.')}`, 'V1.0')
+  assert.equal(`V${pkg.version.split('.').slice(0, 2).join('.')}`, 'V2.0')
 })
 
 test('plus aucune trace de l\'ancien nom ni de GitHub dans le code source', async () => {

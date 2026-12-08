@@ -1,5 +1,5 @@
 -- =====================================================================
--- TESTS AUTOMATISÉS RLS / DROITS : Ndao'Iresaka (modules 1 à 4)
+-- TESTS AUTOMATISÉS RLS / DROITS : Ndao'Iresaka (modules 1 à 4 + V2 appels)
 -- A coller EN ENTIER dans Supabase > SQL Editor > Run.
 --
 --  * Tout s'exécute dans UNE transaction annulée à la fin (ROLLBACK) : aucune donnée ne reste en base.
@@ -7,7 +7,7 @@
 --  * Succès : dernière ligne « TOUS LES TESTS RLS SONT PASSES ».
 --  * Échec  : une erreur « ECHEC [Tn] ... » s'affiche. Lancez alors `rollback;` pour fermer la transaction.
 --
--- Prérequis : migrations 1, 1.1, 2, 2.1, 3 et 4 appliquées.
+-- Prérequis : migrations 1, 1.1, 2, 2.1, 3, 4 et V2 (appels) appliquées.
 -- Chaque test se place dans la peau d'un utilisateur : set local role authenticated + request.jwt.claims,
 -- exactement ce que fait Supabase pour un appel venant du navigateur.
 -- =====================================================================
@@ -366,6 +366,164 @@ begin
   assert ok, 'ECHEC [T5.4] anon ne doit pas exécuter list_my_conversations()';
   ok := false; begin perform public.start_direct_conversation('bbbbbbbb-0000-0000-0000-00000000000b'); exception when insufficient_privilege then ok := true; end;
   assert ok, 'ECHEC [T5.5] anon ne doit pas exécuter start_direct_conversation()';
+end $$;
+reset role;
+
+-- =====================================================================
+-- T6. APPELS (V2) : droits, RPC, journal d'appel
+-- Prérequis : migration 20261208000000_v2_calls.sql appliquée
+-- =====================================================================
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+do $$
+declare c1 uuid := current_setting('test.conv')::uuid; call uuid; ok boolean;
+begin
+  call := public.start_call(c1, 'video');
+  perform set_config('test.call', call::text, true);
+  assert (select status from public.calls where id = call) = 'ringing', 'ECHEC [T6.1] un appel démarre en sonnerie';
+
+  ok := false;
+  begin perform public.start_call(c1, 'audio'); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.2] on ne peut pas lancer un second appel pendant le premier';
+
+  ok := false;
+  begin perform public.start_call(current_setting('test.group')::uuid, 'audio'); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.3] les appels sont refusés dans un groupe';
+
+  ok := false;
+  begin perform public.start_call(c1, 'hologramme'); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.4] type d''appel invalide refusé';
+
+  ok := false;
+  begin perform public.answer_call(call); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.5] l''appelant ne peut pas décrocher son propre appel';
+
+  -- écritures directes interdites
+  ok := false;
+  begin update public.calls set status = 'ended' where id = call; exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.6] UPDATE direct sur calls refusé';
+  ok := false;
+  begin insert into public.calls (conversation_id, caller_id, callee_id, kind) values (c1, 'aaaaaaaa-0000-0000-0000-00000000000a', 'bbbbbbbb-0000-0000-0000-00000000000b', 'audio');
+  exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.7] INSERT direct sur calls refusé';
+  ok := false;
+  begin insert into public.call_signals (call_id, sender_id, kind, payload) values (call, 'aaaaaaaa-0000-0000-0000-00000000000a', 'offer', '{}');
+  exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.8] INSERT direct sur call_signals refusé';
+
+  -- signalisation : valide / invalide
+  perform public.send_call_signal(call, 'offer', '{"type":"offer","sdp":"x"}'::jsonb);
+  ok := false;
+  begin perform public.send_call_signal(call, 'virus', '{}'::jsonb); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.9] type de signal invalide refusé';
+  ok := false;
+  begin perform public.send_call_signal(call, 'candidate', jsonb_build_object('x', repeat('a', 25000))); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.10] signal trop volumineux refusé';
+end $$;
+reset role;
+
+-- Chloé (tierce) : aucun accès à l'appel d'Alice et Bob
+select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-00000000000c","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-00000000000c', true);
+set local role authenticated;
+do $$
+declare call uuid := current_setting('test.call')::uuid; c1 uuid := current_setting('test.conv')::uuid; ok boolean;
+begin
+  assert (select count(*) from public.calls where id = call) = 0, 'ECHEC [T6.11] un tiers ne voit pas l''appel';
+  assert (select count(*) from public.call_signals where call_id = call) = 0, 'ECHEC [T6.12] un tiers ne voit pas les signaux';
+  ok := false; begin perform public.send_call_signal(call, 'candidate', '{}'::jsonb); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.13] un tiers ne peut pas injecter de signal';
+  ok := false; begin perform public.end_call(call); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.14] un tiers ne peut pas raccrocher l''appel des autres';
+  ok := false; begin perform public.answer_call(call); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.15] un tiers ne peut pas décrocher';
+  ok := false; begin perform public.start_call(c1, 'audio'); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.16] un tiers ne peut pas appeler dans une conversation dont il n''est pas membre';
+end $$;
+reset role;
+
+-- Bob (appelé) : voit, décroche, raccroche ; le journal est écrit une seule fois
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+do $$
+declare call uuid := current_setting('test.call')::uuid; c1 uuid := current_setting('test.conv')::uuid; ok boolean;
+begin
+  assert (select count(*) from public.calls where id = call) = 1, 'ECHEC [T6.17] l''appelé voit l''appel';
+  assert (select count(*) from public.call_signals where call_id = call) = 1, 'ECHEC [T6.18] l''appelé voit l''offre';
+  ok := false; begin perform public.start_call(c1, 'audio'); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.19] l''appelé ne peut pas lancer un appel pendant qu''il sonne';
+
+  perform public.answer_call(call);
+  assert (select status from public.calls where id = call) = 'accepted' and (select answered_at from public.calls where id = call) is not null,
+    'ECHEC [T6.20] décrocher passe l''appel en accepted avec answered_at';
+
+  perform public.send_call_signal(call, 'answer', '{"type":"answer","sdp":"y"}'::jsonb);
+  perform public.end_call(call);
+  assert (select status from public.calls where id = call) = 'ended', 'ECHEC [T6.21] raccrocher termine l''appel';
+  perform public.end_call(call);                       -- idempotent : pas de second message
+  assert (select count(*) from public.messages where conversation_id = c1 and type = 'system' and content like 'Appel vidéo · %') = 1,
+    'ECHEC [T6.22] le journal d''appel doit être écrit une seule fois';
+
+  assert (select count(*) from public.call_signals where call_id = call) = 0, 'ECHEC [T6.22b] les signaux (adresses IP) doivent être supprimés à la fin de l''appel';
+
+  ok := false; begin perform public.send_call_signal(call, 'candidate', '{}'::jsonb); exception when others then ok := true; end;
+  assert ok, 'ECHEC [T6.23] plus de signalisation après la fin de l''appel';
+end $$;
+reset role;
+
+-- Refus puis nouvel appel possible (libération du statut « occupé »)
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+do $$
+declare c1 uuid := current_setting('test.conv')::uuid; call uuid;
+begin
+  call := public.start_call(c1, 'audio');
+  perform set_config('test.call2', call::text, true);
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+do $$
+declare call uuid := current_setting('test.call2')::uuid; c1 uuid := current_setting('test.conv')::uuid;
+begin
+  perform public.end_call(call);                       -- l'appelé raccroche pendant la sonnerie = refus
+  assert (select status from public.calls where id = call) = 'declined', 'ECHEC [T6.24] raccrocher pendant la sonnerie = refus';
+  assert exists (select 1 from public.messages where conversation_id = c1 and content = 'Appel vocal refusé'), 'ECHEC [T6.25] journal « refusé »';
+  perform public.start_call(c1, 'audio');              -- Bob peut maintenant appeler
+end $$;
+reset role;
+
+-- Anonyme : aucun accès aux appels
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true);
+do $$
+declare ok boolean;
+begin
+  ok := false; begin perform * from public.calls limit 1; exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.26] anon ne lit pas calls';
+  ok := false; begin perform * from public.call_signals limit 1; exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.27] anon ne lit pas call_signals';
+  ok := false; begin perform public.start_call(current_setting('test.conv')::uuid, 'audio'); exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.28] anon ne peut pas appeler start_call';
+end $$;
+reset role;
+
+-- Fonctions internes : non appelables depuis le navigateur
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+do $$
+declare ok boolean;
+begin
+  ok := false; begin perform public.finish_call(gen_random_uuid(), 'ended'); exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.29] finish_call est interne (non exécutable par authenticated)';
+  ok := false; begin perform public.cleanup_stale_calls(); exception when insufficient_privilege then ok := true; end;
+  assert ok, 'ECHEC [T6.30] cleanup_stale_calls est interne';
 end $$;
 reset role;
 

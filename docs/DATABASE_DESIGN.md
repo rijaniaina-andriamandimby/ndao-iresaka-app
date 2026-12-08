@@ -1,6 +1,6 @@
 # Conception de la base de données : Ndao'Iresaka (vue globale)
 
-Les modules sont livrés un par un. Les **modules 1 à 4** sont implémentés ; les appels (module 6) restent planifiés.
+Les modules sont livrés un par un. Les **modules 1 à 4** et la **V2 (appels)** sont implémentés.
 
 ```mermaid
 erDiagram
@@ -112,3 +112,18 @@ Migration : `supabase/migrations/20261205000000_module4_branding_security_users.
 - **Annuaire** : lecture de `profiles` par tout utilisateur connecté (déjà le cas) ; `profiles` ajouté à la publication Realtime pour voir arriver les nouveaux inscrits (événement INSERT uniquement). L'email reste dans `auth.users`, jamais exposé.
 - **Marque** : valeur par défaut de `about` mise à jour (« Salut ! J'utilise Ndao'Iresaka. »), profils non personnalisés migrés.
 - **Points ouverts** (détail dans `Setup/SETUP_MODULE4.md` §5) : canaux Realtime Presence / Broadcast publics, visibilité de `last_seen_at`, absence de limitation de débit.
+
+---
+## V2 : appels vocaux et vidéo (implémenté)
+Migration : `supabase/migrations/20261208000000_v2_calls.sql` · Tests : section T6 de `supabase/tests/rls_tests.sql` · Guide : `Setup/SETUP_V2_CALLS.md`
+
+| Table | Rôle | SELECT | Écriture |
+|---|---|---|---|
+| `calls` | un appel : `conversation_id, caller_id, callee_id, kind (audio/video), status, created_at, answered_at, ended_at` | appelant et appelé | RPC uniquement |
+| `call_signals` | messages de signalisation WebRTC (`offer / answer / candidate`) | appelant et appelé (`is_call_party`) | RPC `send_call_signal` ; supprimés à la fin de l'appel |
+
+Statuts : `ringing → accepted → ended`, ou `declined / missed / cancelled / failed`.
+
+RPC (exécutables par `authenticated` uniquement) : `start_call(conversation, kind)` (discussion 1-1 seulement, refuse si l'un des deux est déjà en appel), `answer_call(id)` (appelé, dans les 90 s), `end_call(id, reason)` (refus / annulation / raccrochage selon l'état et la personne), `send_call_signal(id, kind, payload)` (≤ 20 ko, ≤ 300 par personne et par appel, appel actif seulement).
+Fonctions internes, non appelables depuis le navigateur : `finish_call` (un seul passage ; écrit le journal « Appel vocal · 2:05 » comme message système et supprime les signaux), `cleanup_stale_calls` (sonnerie > 60 s → manqué ; appel accepté > 4 h → terminé).
+Realtime : `calls` et `call_signals` ajoutés à la publication (les événements respectent la RLS).

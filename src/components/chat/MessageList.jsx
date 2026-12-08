@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, Ban, Check, CheckCheck, Hand, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDown, Ban, Check, CheckCheck, Hand, Loader2, Pencil, Phone, PhoneMissed, Trash2 } from 'lucide-react'
 import { formatDay, formatFull, formatTime, sameDay } from '../../lib/format'
+import { callLogKind } from '../../lib/chat'
 import Avatar from '../Avatar'
 import MessageAttachments from './Attachments'
 
@@ -15,6 +16,13 @@ function Status({ m, members, userId, group }) {
   if (!group) return <span className="status seen"><CheckCheck size={13} /> Vu</span>
   const names = seen.map((s) => (s.profile?.display_name || s.profile?.username || '').split(' ')[0])
   return <span className="status seen"><CheckCheck size={13} /> Vu par {names.length <= 2 ? names.join(', ') : `${names.length} personnes`}</span>
+}
+
+function CallLogIcon({ content }) {
+  const k = callLogKind(content)
+  if (!k) return null
+  const Icon = k === 'ok' ? Phone : PhoneMissed
+  return <Icon size={13} className="inline-icon" aria-hidden="true" />
 }
 
 export default function MessageList({ messages, loading, userId, memberMap, members, group, hasMore, loadingMore, loadMore, isNew,
@@ -92,7 +100,7 @@ export default function MessageList({ messages, loading, userId, memberMap, memb
         {messages.map((m, i) => {
           const prev = messages[i - 1], next = messages[i + 1]
           const day = (!prev || !sameDay(prev.created_at, m.created_at)) && <div className="day" key={`d${m.id}`}>{formatDay(m.created_at)}</div>
-          if (m.type === 'system') return [day, <div key={m.id} data-mid={m.id} className={`system ${isNew(m.id) ? 'new' : ''}`}>{m.content}</div>]
+          if (m.type === 'system') return [day, <div key={m.id} data-mid={m.id} className={`system ${isNew(m.id) ? 'new' : ''}`}><CallLogIcon content={m.content} />{m.content}</div>]
 
           const mine = m.sender_id === userId
           const start = !joined(prev, m), end = !joined(m, next)

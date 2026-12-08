@@ -57,3 +57,6 @@
 [2026-12-07 08:29:54] [M4] Fix mobile login plein ecran (style Messenger) ; fix X de recherche centre (.search > svg)
 [2026-12-07 09:24:58] [M4] Pages legales en anglais : /terms et /privacy (Legal.jsx), liens pied de page + inscription ; APP_CONTACT_EMAIL a renseigner
 [2026-12-07 09:59:37] [M4] Fix : erreur OAuth perimee affichee apres deconnexion (pending jamais consomme si session deja active) -> discardAuthUrlError des qu'une session existe
+[2026-12-08 12:40:57] [V2] Appels vocaux/video 1-1 : migration 20261208000000_v2_calls.sql (calls, call_signals, RPC start/answer/end/send_signal, RLS, journal en message systeme, signaux supprimes en fin d'appel)
+[2026-12-08 12:40:57] [V2] Front : lib/webrtc.js (pair WebRTC), ice.js (STUN/TURN via VITE_ICE_SERVERS), ringtone.js, CallContext, CallOverlay, boutons appel dans l'en-tete, icones de journal d'appel ; pages legales mises a jour ; version 2.0.0
+[2026-12-08 12:40:57] [V2] Tests : 31 tests unitaires OK ; WebRTC reel Chromium OK ; 16 scenarios UI de bout en bout avec faux serveur OK ; section SQL T6 (30 verifications) ecrite, NON executee ; TURN et reseaux/mobiles reels NON testes

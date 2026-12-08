@@ -18,4 +18,9 @@ export const chatApi = {
   setArchived: (id, archived) => rpc('set_conversation_archived', { p_conversation_id: id, p_archived: archived }),
   markRead: (id) => rpc('mark_conversation_read', { p_conversation_id: id }),
   list: () => rpc('list_my_conversations'),
+  // Appels (V2)
+  startCall: (conversationId, kind) => rpc('start_call', { p_conversation_id: conversationId, p_kind: kind }),
+  answerCall: (id) => rpc('answer_call', { p_call_id: id }),
+  endCall: (id, reason = 'hangup') => rpc('end_call', { p_call_id: id, p_reason: reason }),
+  sendSignal: (id, kind, payload) => rpc('send_call_signal', { p_call_id: id, p_kind: kind, p_payload: payload }),
 }

@@ -22,3 +22,11 @@ export function previewText(c, myId) {
   const { prefix, text } = previewParts(c, myId)
   return prefix + text
 }
+
+// Messages système de journal d'appel (créés par la base : « Appel vocal · 2:05 », « Appel vidéo manqué »...)
+// Renvoie 'ok' (appel abouti), 'missed' (manqué / refusé / échoué) ou null (message système ordinaire)
+export function callLogKind(content = '') {
+  const m = /^Appel (vocal|vidéo) (·|manqué|refusé|échoué|interrompu)/.exec(content)
+  if (!m) return null
+  return m[2] === '·' ? 'ok' : 'missed'
+}

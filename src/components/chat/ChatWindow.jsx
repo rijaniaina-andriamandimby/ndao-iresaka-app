@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Info, MessageCircleOff, Trash2, UploadCloud } from 'lucide-react'
+import { ArrowLeft, Info, MessageCircleOff, Phone, Trash2, UploadCloud, Video } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useChat } from '../../context/ChatContext'
 import { usePresence } from '../../context/PresenceContext'
 import { useToast } from '../../context/ToastContext'
+import { useCall } from '../../context/CallContext'
 import { useMessages } from '../../hooks/useMessages'
 import { useMembers } from '../../hooks/useMembers'
 import { useTyping } from '../../hooks/useTyping'
@@ -43,6 +44,7 @@ function ChatThread({ conv }) {
   const { user, profile } = useAuth()
   const { toast } = useToast()
   const { isOnline, lastSeen } = usePresence()
+  const { startCall, call } = useCall()
   const { infoOpen, setInfoOpen } = useOutletContext()
   const [params, setParams] = useSearchParams()
   const focusId = params.get('m')
@@ -106,6 +108,12 @@ function ChatThread({ conv }) {
             <strong>{convName(conv)}</strong>
             <small className={direct ? 'online-text' : ''}>{subtitle}</small>
           </div>
+          {!group && (
+            <>
+              <button className="round-btn" onClick={() => startCall(conv, 'audio')} disabled={!!call} aria-label="Appel vocal" title="Appel vocal"><Phone size={18} /></button>
+              <button className="round-btn" onClick={() => startCall(conv, 'video')} disabled={!!call} aria-label="Appel vidéo" title="Appel vidéo"><Video size={18} /></button>
+            </>
+          )}
           <button className={`round-btn ${infoOpen ? 'on' : ''}`} onClick={() => setInfoOpen(!infoOpen)} aria-pressed={infoOpen} aria-label="Informations"><Info size={18} /></button>
         </header>
         {error && <p className="list-error">{error}</p>}
